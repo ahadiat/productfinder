@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShop AI - Shopping Intelligence Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN for Price History -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- NAVIGATION HEADER -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight text-slate-800">SmartShop<span class="text-indigo-600">.ai</span></span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex space-x-1">
+                <button onclick="switchTab('home')" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition">
+                    <i data-lucide="home" class="w-4 h-4"></i> Home
+                </button>
+                <button onclick="switchTab('search')" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition">
+                    <i data-lucide="search" class="w-4 h-4"></i> Search & Compare
+                </button>
+                <button onclick="switchTab('ai')" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition">
+                    <i data-lucide="bot" class="w-4 h-4"></i> AI Advisor
+                </button>
+                <button onclick="switchTab('alerts')" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition">
+                    <i data-lucide="bell" class="w-4 h-4"></i> Deal Alerts
+                </button>
+                <button onclick="switchTab('dashboard')" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition">
+                    <i data-lucide="user" class="w-4 h-4"></i> Dashboard
+                </button>
+                <button onclick="switchTab('admin')" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-slate-600 hover:text-indigo-600 hover:bg-slate-100 flex items-center gap-1.5 transition">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> Admin
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition shadow-md shadow-indigo-100">
+                    Sign In
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINERS -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- 1. HOMEPAGE TAB -->
+        <section id="tab-home" class="tab-content active space-y-12">
+            <!-- Hero Banner -->
+            <div class="text-center py-12 px-6 rounded-3xl bg-gradient-to-b from-indigo-50/50 to-white border border-indigo-100 shadow-sm relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-6">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Powered by AI Intelligence Engine
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
+                    Find the <span class="text-indigo-600">BEST deal</span>, not just the cheapest.
+                </h1>
+                <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+                    SmartShop continuously analyzes merchant credibility, price history, and total value to calculate real purchasing recommendations.
+                </p>
+
+                <!-- Search Input Box -->
+                <div class="mt-8 max-w-2xl mx-auto flex items-center gap-2 p-2 bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200">
+                    <div class="pl-3 text-slate-400">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" id="homeSearchInput" placeholder="What are you looking for? (e.g., iPhone 15, Laptop)" class="w-full px-2 py-3 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none text-base">
+                    <button onclick="executeHomeSearch()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-3 rounded-xl transition flex items-center gap-2 shrink-0">
+                        Find Best Deal
+                    </button>
+                </div>
+
+                <!-- Popular Searches -->
+                <div class="mt-6 flex items-center justify-center gap-2 text-sm text-slate-500 flex-wrap">
+                    <span class="font-medium text-slate-700 flex items-center gap-1"><i data-lucide="flame" class="w-4 h-4 text-orange-500"></i> Popular:</span>
+                    <button onclick="quickSearch('iPhone 15')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 transition">iPhone 15</button>
+                    <button onclick="quickSearch('MacBook Air')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 transition">MacBook Air</button>
+                    <button onclick="quickSearch('AirPods Pro')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 transition">AirPods Pro</button>
+                    <button onclick="quickSearch('Monitor')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 transition">Monitor</button>
+                </div>
+            </div>
+
+            <!-- Value Proposition Features Grid -->
+            <div>
+                <h2 class="text-xl font-bold text-slate-800 mb-6 text-center">Why SmartShop is Different</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-4">
+                            <i data-lucide="badge-dollar-sign" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-1">Price Comparison</h3>
+                        <p class="text-sm text-slate-500">Real-time offer aggregation across platforms like Shopee and Lazada.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-4">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-1">Seller Trust Score</h3>
+                        <p class="text-sm text-slate-500">Automated verification of official vs 3rd party stores and warranties.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center mb-4">
+                            <i data-lucide="trending-down" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-1">Price History</h3>
+                        <p class="text-sm text-slate-500">Track multi-month trends so you never buy right before a price drop.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center mb-4">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-1">AI Recommendation</h3>
+                        <p class="text-sm text-slate-500">Deep analysis evaluating specs, budget fit, and user requirements.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SEARCH RESULTS TAB -->
+        <section id="tab-search" class="tab-content space-y-6">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Filters Sidebar -->
+                <aside class="w-full md:w-64 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm shrink-0 h-fit space-y-6">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="filter" class="w-4 h-4"></i> Filters</h3>
+                        <button class="text-xs text-indigo-600 hover:underline">Reset</button>
+                    </div>
+                    <!-- Store Filter -->
+                    <div>
+                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Store Platform</label>
+                        <div class="space-y-2 text-sm text-slate-600">
+                            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Shopee</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Lazada</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Apple Store</label>
+                        </div>
+                    </div>
+                    <!-- Seller Filter -->
+                    <div>
+                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Merchant Status</label>
+                        <div class="space-y-2 text-sm text-slate-600">
+                            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Official Stores Only</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"> Minimum 4.5★ Rating</label>
+                        </div>
+                    </div>
+                    <!-- Price Slider -->
+                    <div>
+                        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Max Price (RM)</label>
+                        <input type="range" min="1000" max="5000" value="4000" class="w-full accent-indigo-600">
+                        <div class="flex justify-between text-xs text-slate-500 mt-1"><span>RM1,000</span><span>RM5,000</span></div>
+                    </div>
+                </aside>
+
+                <!-- Search Results Content Area -->
+                <div class="flex-grow space-y-6">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-bold text-slate-800" id="searchHeaderQuery">Search Results for "iPhone 15"</h2>
+                        <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Showing 3 deals verified</span>
+                    </div>
+
+                    <!-- BEST VALUE HIGHLIGHT CARD -->
+                    <div class="bg-gradient-to-r from-amber-500/10 via-amber-100/30 to-amber-500/10 border-2 border-amber-400/60 rounded-2xl p-6 relative overflow-hidden shadow-sm">
+                        <div class="absolute top-0 right-0 bg-amber-400 text-amber-950 text-xs font-extrabold uppercase px-4 py-1.5 rounded-bl-xl flex items-center gap-1 shadow-sm">
+                            <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Best Overall Value
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-2">
+                            <div class="space-y-1">
+                                <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Shopee Official Mall</span>
+                                <h3 class="text-2xl font-bold text-slate-900">Apple iPhone 15 128GB (Blue)</h3>
+                                <div class="flex items-center gap-3 text-sm text-slate-600 mt-1">
+                                    <span class="flex items-center gap-1 text-amber-600 font-bold"><i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i> 4.9</span>
+                                    <span>•</span>
+                                    <span class="text-emerald-700 font-medium">1-Year Apple Malaysia Warranty</span>
+                                    <span>•</span>
+                                    <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded">Lowest Price Match</span>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right shrink-0">
+                                <div class="text-3xl font-extrabold text-slate-900">RM2,499</div>
+                                <div class="text-xs text-slate-400 line-through">RM3,099</div>
+                                <button onclick="viewProductDetail('iphone-15')" class="mt-3 bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">
+                                    Analyze & View Deal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OTHER OFFERS LIST -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">All Merchant Offers</h3>
+
+                        <!-- Merchant Offer 1 -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center font-bold text-xs uppercase shrink-0">Lazada</div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-slate-800">Lazada Authorized Premium Reseller</h4>
+                                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded">LazMall</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">iPhone 15 128GB • ⭐ 4.8 Rating • Free Express Shipping</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-slate-800">RM2,539</div>
+                                </div>
+                                <button onclick="viewProductDetail('iphone-15')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition">
+                                    View Deal
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Merchant Offer 2 -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-slate-100 text-slate-800 rounded-xl flex items-center justify-center font-bold text-xs uppercase shrink-0">Apple</div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-slate-800">Apple Official Store Malaysia</h4>
+                                        <span class="bg-slate-100 text-slate-800 text-xs font-semibold px-2 py-0.5 rounded">Direct Brand</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">iPhone 15 128GB • ⭐ 5.0 Rating • Laser Engraving Available</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-slate-800">RM2,699</div>
+                                </div>
+                                <button onclick="viewProductDetail('iphone-15')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition">
+                                    View Deal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PRODUCT DETAIL TAB -->
+        <section id="tab-product" class="tab-content space-y-8">
+            <!-- Product Title Header -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <button onclick="switchTab('search')" class="text-xs text-indigo-600 hover:underline flex items-center gap-1 mb-2">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to search
+                    </button>
+                    <h1 class="text-3xl font-extrabold text-slate-900">Apple iPhone 15 128GB</h1>
+                    <p class="text-sm text-slate-500 mt-1">Category: Smartphones & Gadgets • Ref ID: 24820</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400">Current Best Price</div>
+                        <div class="text-3xl font-extrabold text-indigo-600">RM2,499</div>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-sm flex items-center gap-1">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> GOOD DEAL
+                    </span>
+                </div>
+            </div>
+
+            <!-- Price History Chart & Stats -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart Container (2 Cols) -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="line-chart" class="w-4 h-4 text-indigo-600"></i> Price History Trend</h3>
+                        <span class="text-xs text-slate-400">Last 30 Days Record</span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="priceHistoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Price Metrics Box (1 Col) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="pie-chart" class="w-4 h-4 text-indigo-600"></i> Value Analysis</h3>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center">
+                            <span class="text-sm text-slate-500">Historical Lowest:</span>
+                            <span class="font-bold text-emerald-600">RM2,450</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center">
+                            <span class="text-sm text-slate-500">Current Price:</span>
+                            <span class="font-bold text-indigo-600">RM2,499</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center">
+                            <span class="text-sm text-slate-500">Historical Average:</span>
+                            <span class="font-bold text-slate-700">RM2,680</span>
+                        </div>
+                    </div>
+                    <button onclick="createAlertFromProduct('Apple iPhone 15 128GB', 2400)" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-xl transition text-sm flex items-center justify-center gap-2">
+                        <i data-lucide="bell" class="w-4 h-4"></i> Set Price Alert Below RM2,400
+                    </button>
+                </div>
+            </div>
+
+            <!-- Segmented Decision Options -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-800">Categorized Merchant Offers</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                    <!-- Best Overall -->
+                    <div class="bg-white p-6 rounded-2xl border-2 border-amber-400 shadow-sm space-y-4 relative">
+                        <div class="bg-amber-400 text-amber-950 font-bold text-xs uppercase px-3 py-1 rounded-full w-max">🏆 Best Overall</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg">Shopee Mall</h4>
+                            <p class="text-2xl font-extrabold text-slate-900 mt-1">RM2,499</p>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2 border-t border-slate-100 pt-3">
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> ⭐ 4.9 Seller Rating</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Official Apple Authorised Store</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 1-Year Local Warranty</li>
+                        </ul>
+                        <button class="w-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold py-2.5 rounded-xl text-sm transition">BUY NOW</button>
+                    </div>
+
+                    <!-- Cheapest Option -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="bg-emerald-100 text-emerald-800 font-bold text-xs uppercase px-3 py-1 rounded-full w-max">💰 Cheapest</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg">Lazada Partner</h4>
+                            <p class="text-2xl font-extrabold text-slate-900 mt-1">RM2,480</p>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2 border-t border-slate-100 pt-3">
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> ⭐ 4.5 Seller Rating</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4 text-amber-500"></i> Non-Official Marketplace Seller</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Import Warranty Included</li>
+                        </ul>
+                        <button class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2.5 rounded-xl text-sm transition">BUY NOW</button>
+                    </div>
+
+                    <!-- Most Trusted -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="bg-blue-100 text-blue-800 font-bold text-xs uppercase px-3 py-1 rounded-full w-max">🛡️ Most Trusted</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-lg">Apple Official Store</h4>
+                            <p class="text-2xl font-extrabold text-slate-900 mt-1">RM2,699</p>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2 border-t border-slate-100 pt-3">
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> ⭐ 5.0 Rating Direct Brand</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> Free In-Store Pickup</li>
+                            <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> 14-Day Returns Policy</li>
+                        </ul>
+                        <button class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2.5 rounded-xl text-sm transition">BUY NOW</button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. AI SHOPPING ASSISTANT TAB -->
+        <section id="tab-ai" class="tab-content space-y-6">
+            <div class="max-w-3xl mx-auto space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Conversational Recommendation Engine
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Smart Shopping Assistant</h2>
+                    <p class="text-sm text-slate-500">Tell us what you need and your budget — our AI evaluates specs and merchant credibility to match you.</p>
+                </div>
+
+                <!-- Chat Box -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-[500px]">
+                    <!-- Chat Messages List -->
+                    <div id="chatContainer" class="flex-grow p-4 overflow-y-auto space-y-4">
+                        <!-- AI Message -->
+                        <div class="flex gap-3 max-w-[85%]">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                            </div>
+                            <div class="bg-slate-100 text-slate-800 p-4 rounded-2xl rounded-tl-none text-sm space-y-2">
+                                <p class="font-medium">Hello! I am your personal shopping analyst. Describe what product you are looking for, your budget constraints, or intended use cases.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Bar -->
+                    <div class="p-3 bg-slate-50 border-t border-slate-200 flex gap-2">
+                        <input type="text" id="aiInput" placeholder="e.g. I need a laptop for university programming under RM2,500" class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm bg-white" onkeypress="if(event.key === 'Enter') handleAiPrompt()">
+                        <button onclick="handleAiPrompt()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition flex items-center gap-1 shrink-0">
+                            Send <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PRICE ALERTS TAB -->
+        <section id="tab-alerts" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">My Price Alerts</h2>
+                    <p class="text-sm text-slate-500">Automated notification triggers on market price updates.</p>
+                </div>
+                <button onclick="promptNewAlert()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Create Alert
+                </button>
+            </div>
+
+            <!-- Alerts List Grid -->
+            <div id="alertsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Alert Card 1 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-slate-800">Apple AirPods Pro 2</h3>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1">
+                                🟡 Waiting
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">Target: <span class="font-bold text-slate-700">RM700</span> | Current: <span class="font-bold text-indigo-600">RM749</span></p>
+                    </div>
+                    <button class="text-slate-400 hover:text-red-500 p-2 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+
+                <!-- Alert Card 2 Triggered -->
+                <div class="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-200 shadow-sm flex items-center justify-between">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-slate-800">Sony WH-1000XM5</h3>
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1">
+                                🔥 Price Drop Match
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">Target: <span class="font-bold text-slate-700">RM1,200</span> | Current: <span class="font-bold text-emerald-600">RM1,149</span></p>
+                    </div>
+                    <button onclick="switchTab('search')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">View Deal</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. USER DASHBOARD TAB -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-14 h-14 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-100">
+                    AH
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Hello, Ahadiat 👋</h2>
+                    <p class="text-sm text-slate-500">Standard Plan Member • 3 active price trackers running</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Saved Products -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="heart" class="w-4 h-4 text-red-500"></i> Saved Watchlist</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">Apple iPhone 15 128GB</span>
+                            <span class="font-bold text-indigo-600 text-sm">RM2,499</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">MacBook Air M2 256GB</span>
+                            <span class="font-bold text-indigo-600 text-sm">RM3,899</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">AirPods Pro 2</span>
+                            <span class="font-bold text-indigo-600 text-sm">RM689</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Metrics -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-indigo-600"></i> Activity Summary</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-indigo-50 rounded-xl text-center">
+                            <div class="text-2xl font-extrabold text-indigo-600">14</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Products Analyzed</div>
+                        </div>
+                        <div class="p-4 bg-emerald-50 rounded-xl text-center">
+                            <div class="text-2xl font-extrabold text-emerald-600">RM420</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Estimated Savings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. ADMIN DASHBOARD TAB -->
+        <section id="tab-admin" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">System Monitor & Control</h2>
+                    <p class="text-sm text-slate-500">API health, database statistics, and crawler scheduler.</p>
+                </div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
+                    <i data-lucide="wifi" class="w-3.5 h-3.5"></i> All Systems Operational
+                </span>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-400 uppercase">Tracked Products</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1">24,820</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-400 uppercase">Live Offers</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1">78,421</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-400 uppercase">Active Stores</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1">12</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-400 uppercase">Total Users</div>
+                    <div class="text-2xl font-bold text-slate-800 mt-1">1,248</div>
+                </div>
+            </div>
+
+            <!-- Status Panels -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- API Integration Health -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="server" class="w-4 h-4 text-indigo-600"></i> Marketplace API Status</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">Shopee API Endpoint</span>
+                            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">🟢 Online (2m ago)</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">Lazada Affiliate API</span>
+                            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">🟢 Online (4m ago)</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">Supabase Database</span>
+                            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">🟢 Healthy</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                            <span class="font-medium text-slate-700 text-sm">AI Recommendation Engine</span>
+                            <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">🟢 Responsive</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Quick Actions -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i> Manual Controls</h3>
+                    <div class="space-y-3">
+                        <button onclick="triggerCrawler()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl text-sm transition flex justify-between items-center">
+                            <span>Trigger Manual Crawler Worker</span>
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                        <button class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 px-4 rounded-xl text-sm transition flex justify-between items-center">
+                            <span>Resolve Unmatched Product Entries</span>
+                            <span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded">3 pending</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 space-y-2">
+            <p>SmartShop AI • Platform Architecture Prototype</p>
+            <p>Demonstrates Next.js, Supabase, Tailwind, and AI Integration Specs.</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT LOGIC -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Chart Global Variable
+        let priceChartInstance = null;
+
+        // TAB SWITCHING SYSTEM
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            
+            // Show target tab
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Initialize chart if product tab opened
+            if (tabId === 'product') {
+                renderPriceHistoryChart();
+            }
+        }
+
+        // EXECUTE HOME SEARCH
+        function executeHomeSearch() {
+            const query = document.getElementById('homeSearchInput').value.trim();
+            if (query !== '') {
+                document.getElementById('searchHeaderQuery').innerText = `Search Results for "${query}"`;
+                switchTab('search');
+            }
+        }
+
+        function quickSearch(term) {
+            document.getElementById('homeSearchInput').value = term;
+            executeHomeSearch();
+        }
+
+        // VIEW PRODUCT DETAIL
+        function viewProductDetail(productId) {
+            switchTab('product');
+        }
+
+        // CHART.JS RENDERER FOR PRICE HISTORY
+        function renderPriceHistoryChart() {
+            const ctx = document.getElementById('priceHistoryChart');
+            if (!ctx) return;
+
+            if (priceChartInstance) {
+                priceChartInstance.destroy();
+            }
+
+            priceChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan 01', 'Jan 10', 'Jan 20', 'Feb 01', 'Feb 10', 'Feb 20', 'Mar 01'],
+                    datasets: [{
+                        label: 'Recorded Price (RM)',
+                        data: [3000, 2950, 2800, 2750, 2600, 2520, 2499],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.08)',
+                        fill: true,
+                        tension: 0.3,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#4f46e5'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            min: 2300,
+                            max: 3100,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: value => 'RM ' + value }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI CHATBOT INTERACTION
+        function handleAiPrompt() {
+            const inputEl = document.getElementById('aiInput');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            const container = document.getElementById('chatContainer');
+
+            // Render User Bubble
+            const userBubble = document.createElement('div');
+            userBubble.className = 'flex gap-3 max-w-[85%] ml-auto justify-end';
+            userBubble.innerHTML = `
+                <div class="bg-indigo-600 text-white p-4 rounded-2xl rounded-tr-none text-sm">
+                    <p>${escapeHtml(userText)}</p>
+                </div>
+            `;
+            container.appendChild(userBubble);
+            inputEl.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Simulate AI Processing Response
+            setTimeout(() => {
+                const aiBubble = document.createElement('div');
+                aiBubble.className = 'flex gap-3 max-w-[85%]';
+                aiBubble.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-slate-100 text-slate-800 p-4 rounded-2xl rounded-tl-none text-sm space-y-3">
+                        <p class="font-semibold text-indigo-700">🤖 Recommendation Engine Analysis:</p>
+                        <p>I found matching models meeting your criteria. Evaluating specifications, pricing history, and vendor credibility:</p>
+                        
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div class="flex justify-between items-start">
+                                <h4 class="font-bold text-slate-800">Lenovo IdeaPad Slim 3</h4>
+                                <span class="font-bold text-indigo-600">RM2,399</span>
+                            </div>
+                            <ul class="text-xs text-slate-600 space-y-1">
+                                <li class="text-emerald-600 font-medium">✓ AMD Ryzen 5 / 16GB RAM (Ideal for programming)</li>
+                                <li class="text-emerald-600 font-medium">✓ Official Lenovo Store • 2-Year Warranty</li>
+                                <li class="text-emerald-600 font-medium">✓ RM101 under budget</li>
+                            </ul>
+                            <button onclick="switchTab('search')" class="mt-2 w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold py-1.5 rounded-lg text-xs transition">
+                                View Vendor Comparison
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(aiBubble);
+                lucide.createIcons();
+                container.scrollTop = container.scrollHeight;
+            }, 800);
+        }
+
+        // UTILITY FUNCTIONS
+        function createAlertFromProduct(productName, targetPrice) {
+            const container = document.getElementById('alertsContainer');
+            const alertCard = document.createElement('div');
+            alertCard.className = 'bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between';
+            alertCard.innerHTML = `
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-slate-800">${escapeHtml(productName)}</h3>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1">
+                            🟡 Active
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500">Target: <span class="font-bold text-slate-700">RM${targetPrice}</span> | Current: <span class="font-bold text-indigo-600">RM2,499</span></p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-red-500 p-2 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            `;
+            container.appendChild(alertCard);
+            lucide.createIcons();
+            switchTab('alerts');
+        }
+
+        function promptNewAlert() {
+            const name = prompt("Enter product name:", "AirPods Max");
+            const price = prompt("Enter target trigger price (RM):", "1800");
+            if (name && price) {
+                createAlertFromProduct(name, price);
+            }
+        }
+
+        function triggerCrawler() {
+            alert("Background Worker Triggered: Syncing API endpoints with Shopee & Lazada APIs.");
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+    </script>
+</body>
+</html>
